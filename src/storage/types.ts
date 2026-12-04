@@ -4,6 +4,7 @@
  * without touching screens. Every record carries `updatedAt` (ms) for sync.
  */
 import type { Level } from '../content/types'
+import type { Chart } from '../songs/chart'
 
 export type ThemePreference = 'system' | 'light' | 'dark'
 
@@ -39,7 +40,43 @@ export interface LessonProgressRepo {
   recordAttempt(lessonId: string, score: number, passed: boolean): Promise<LessonProgress>
 }
 
+export interface SongRecord {
+  id: string
+  chart: Chart & { id: string }
+  /** The video chosen for play-along. */
+  videoId?: string
+  videoTitle?: string
+  /** Show the simplified beginner chords. */
+  simplified?: boolean
+  createdAt: number
+  updatedAt: number
+}
+
+export interface SongRepo {
+  all(): Promise<SongRecord[]>
+  get(id: string): Promise<SongRecord | undefined>
+  put(song: SongRecord): Promise<void>
+  remove(id: string): Promise<void>
+}
+
+/** Per-video timing found with tap sync. */
+export interface VideoSync {
+  key: string // `${songId}|${videoId}`
+  songId: string
+  videoId: string
+  offsetSec: number
+  bpm: number
+  updatedAt: number
+}
+
+export interface VideoSyncRepo {
+  get(songId: string, videoId: string): Promise<VideoSync | undefined>
+  put(sync: Omit<VideoSync, 'key' | 'updatedAt'>): Promise<VideoSync>
+}
+
 export interface Storage {
   settings: SettingsRepo
   lessons: LessonProgressRepo
+  songs: SongRepo
+  syncs: VideoSyncRepo
 }

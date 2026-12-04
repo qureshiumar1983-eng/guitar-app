@@ -5,16 +5,22 @@ import {
   type LessonProgressRepo,
   type Settings,
   type SettingsRepo,
+  type SongRecord,
+  type SongRepo,
   type Storage,
+  type VideoSync,
+  type VideoSyncRepo,
 } from './types'
 
 export interface GuitarDB extends DBSchema {
   kv: { key: string; value: unknown }
   lessonProgress: { key: string; value: LessonProgress }
+  songs: { key: string; value: SongRecord }
+  videoSyncs: { key: string; value: VideoSync }
 }
 
 export const DB_NAME = 'guitar-app'
-const DB_VERSION = 2
+const DB_VERSION = 3
 
 export function openGuitarDb(name = DB_NAME): Promise<IDBPDatabase<GuitarDB>> {
   return openDB<GuitarDB>(name, DB_VERSION, {
@@ -22,6 +28,10 @@ export function openGuitarDb(name = DB_NAME): Promise<IDBPDatabase<GuitarDB>> {
       // Add a case per version bump; never edit earlier cases.
       if (oldVersion < 1) db.createObjectStore('kv')
       if (oldVersion < 2) db.createObjectStore('lessonProgress', { keyPath: 'lessonId' })
+      if (oldVersion < 3) {
+        db.createObjectStore('songs', { keyPath: 'id' })
+        db.createObjectStore('videoSyncs', { keyPath: 'key' })
+      }
     },
   })
 }
@@ -73,7 +83,41 @@ class IdbLessonProgressRepo implements LessonProgressRepo {
   }
 }
 
+class IdbSongRepo implements SongRepo {
+  constructor(private readonly db: Db) {}
+  async all() {
+    const songs = await (await this.db).getAll('songs')
+    return songs.sort((a, b) => a.chart.title.localeCompare(b.chart.title))
+  }
+  async get(id: string) {
+    return (await this.db).get('songs', id)
+  }
+  async put(song: SongRecord) {
+    await (await this.db).put('songs', { ...song, updatedAt: Date.now() })
+  }
+  async remove(id: string) {
+    await (await this.db).delete('songs', id)
+  }
+}
+
+class IdbVideoSyncRepo implements VideoSyncRepo {
+  constructor(private readonly db: Db) {}
+  async get(songId: string, videoId: string) {
+    return (await this.db).get('videoSyncs', `${songId}|${videoId}`)
+  }
+  async put(sync: Omit<VideoSync, 'key' | 'updatedAt'>) {
+    const rec: VideoSync = { ...sync, key: `${sync.songId}|${sync.videoId}`, updatedAt: Date.now() }
+    await (await this.db).put('videoSyncs', rec)
+    return rec
+  }
+}
+
 export function createIndexedDbStorage(name = DB_NAME): Storage {
   const db = openGuitarDb(name)
-  return { settings: new IdbSettingsRepo(db), lessons: new IdbLessonProgressRepo(db) }
+  return {
+    settings: new IdbSettingsRepo(db),
+    lessons: new IdbLessonProgressRepo(db),
+    songs: new IdbSongRepo(db),
+    syncs: new IdbVideoSyncRepo(db),
+  }
 }

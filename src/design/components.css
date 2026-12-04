@@ -297,6 +297,14 @@
 /* Keeps a screen's one main action reachable above the bottom nav. */
 .sticky-action {
   position: sticky;
-  bottom: calc(var(--nav-height) + env(safe-area-inset-bottom) + var(--space-3));
+  bottom: calc(var(--nav-height) + env(safe-area-inset-bottom));
   z-index: 5;
+  /* Fade the content scrolling underneath so the button reads cleanly. */
+  margin: 0 calc(-1 * var(--space-4));
+  padding: var(--space-5) var(--space-4) var(--space-3);
+  background: linear-gradient(to bottom, transparent, var(--bg) 38%);
+}
+
+.app:has(.player-screen) {
+  padding-bottom: 0;
 }

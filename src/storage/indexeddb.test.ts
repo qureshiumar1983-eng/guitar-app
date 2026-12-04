@@ -21,3 +21,16 @@ describe('IndexedDB storage', () => {
     expect(await s.lessons.all()).toHaveLength(1)
   })
 })
+
+describe('songs and syncs', () => {
+  it('stores songs and per-video sync', async () => {
+    const s = fresh()
+    const chart = { schemaVersion: 1, id: 'x', title: 'X', artist: 'Y', key: 'G', tempo: 90, timeSignature: { beats: 4, unit: 4 }, difficulty: 'beginner', sections: [] } as never
+    await s.songs.put({ id: 'x', chart, createdAt: 1, updatedAt: 1 })
+    expect((await s.songs.all()).map((x) => x.id)).toEqual(['x'])
+    await s.syncs.put({ songId: 'x', videoId: 'abcdefghijk', offsetSec: 1.5, bpm: 91 })
+    expect(await s.syncs.get('x', 'abcdefghijk')).toMatchObject({ offsetSec: 1.5, bpm: 91 })
+    await s.songs.remove('x')
+    expect(await s.songs.all()).toHaveLength(0)
+  })
+})

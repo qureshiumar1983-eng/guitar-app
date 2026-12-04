@@ -14,7 +14,7 @@ Sample charts are in [samples/](samples/).
 |---|---|---|
 | 1 | App shell, design system, tuner, chord library | ✅ done |
 | 2 | Lessons and levels with checked exercises | ✅ done |
-| 3 | Song import, YouTube play-along, sync, speed and loop | |
+| 3 | Song import, YouTube play-along, sync, speed and loop | ✅ done |
 | 4 | Listening feedback, progress dashboard | |
 | 5 | Accounts and sync (ASP.NET Core + Postgres) | |
 
@@ -31,7 +31,7 @@ Sample charts are in [samples/](samples/).
 
 - Node.js 22 LTS or newer (`node -v`)
 - For phone testing: `mkcert` (recommended) or `cloudflared`
-- From phase 3: a YouTube Data API v3 key (paste-a-link works without one)
+- Optional: a YouTube Data API v3 key for song search (pasting a link works without one)
 
 ## Setup
 
@@ -65,6 +65,20 @@ Copy-Item .env.example .env
 `.env` is git-ignored; only `.env.example` is tracked. Never commit a real key.
 Because `VITE_*` values end up in the browser bundle, restrict the key in
 Google Cloud Console to the YouTube Data API and to your site's HTTP referrers.
+
+## YouTube API key (for song search)
+
+1. Open https://console.cloud.google.com and create a project (any name).
+2. **APIs & Services › Library**: search for **YouTube Data API v3** and click **Enable**.
+3. **APIs & Services › Credentials › Create credentials › API key**. Copy the key.
+4. Click the new key and restrict it:
+   - **API restrictions**: YouTube Data API v3 only.
+   - **Application restrictions › Websites**: add `http://localhost:5173/*` and any
+     address you open the app from (e.g. `https://*.trycloudflare.com/*`).
+5. Put it in `.env` as `VITE_YOUTUBE_API_KEY=…` and restart `npm run dev`.
+
+The free quota allows about 100 searches a day. Videos always play through
+YouTube's official embedded player; nothing is downloaded.
 
 ## Run
 
@@ -149,7 +163,19 @@ docs/         plan and chart schema
 samples/      sample song charts
 ```
 
-## Song charts
+## Songs and play-along
 
-Songs are JSON chord charts (no lyrics) that you paste or import from a
-file (phase 3). See `docs/chart.schema.json` and the examples in `samples/`.
+1. **Songs › Import a song**: paste a JSON chord chart or choose a `.json` file.
+   The two samples in `samples/` are added automatically the first time.
+2. **Find the song on YouTube**: search, or paste a link. Videos whose owners
+   block embedding are skipped or flagged.
+3. **Sync** (once per video): start the video and tap on every beat from the
+   first chord for a few bars. The app works out the tempo and start time.
+4. **Play along**: the chart scrolls with the video, showing the current and
+   next chord. Use 50% / 75% / 100% speed and loop any section. If the chart
+   runs ahead or behind, nudge it with − / +.
+5. **Edit chords** fixes a wrong chord; **Export** shares the corrected JSON.
+6. **Click track** practises a song at its chart tempo without a video.
+
+Chart format: `docs/chart.schema.json`. On iPhone, if the video doesn't start
+from the Play button the first time, tap the video itself once.
