@@ -42,6 +42,7 @@
   --primary-press: #a94418;
   --on-primary: #ffffff;
   --primary-soft: #fbe3d5;
+  --chart-bar: #c8541f;      /* validated vs #ffffff */
   --success: #23805a;
   --success-soft: #d9f0e4;
   --warning: #b4690e;
@@ -65,6 +66,7 @@
   --primary-press: #e0763a;
   --on-primary: #1c1613;
   --primary-soft: #3e2b20;
+  --chart-bar: #e57d42;      /* validated vs #27201b (lightness band + contrast) */
   --success: #4fcf93;
   --success-soft: #1d3a2c;
   --warning: #f0b44e;

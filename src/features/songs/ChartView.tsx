@@ -11,12 +11,14 @@ interface Props {
   onBeatTap?: (beatIndex: number) => void
   selected?: Set<number>
   autoScroll?: boolean
+  /** Listening verdicts by beat index. */
+  marks?: Map<number, 'right' | 'late' | 'wrong' | 'missed'>
   /** Scrollable element that contains the chart; only it scrolls, never the page. */
   scrollRef?: React.RefObject<HTMLElement | null>
 }
 
 /** Lead-sheet style chart: one row of bars per line, chord names where they change. */
-export const ChartView = memo(function ChartView({ timeline, current, loopSpan, onBeatTap, selected, autoScroll = true, scrollRef }: Props) {
+export const ChartView = memo(function ChartView({ timeline, current, loopSpan, onBeatTap, selected, autoScroll = true, scrollRef, marks }: Props) {
   const per = timeline.beatsPerBar
   const currentBar = current >= 0 ? timeline.beats[current]?.bar : undefined
   const barRefs = useRef(new Map<number, HTMLDivElement>())
@@ -52,7 +54,7 @@ export const ChartView = memo(function ChartView({ timeline, current, loopSpan, 
                     {Array.from({ length: per }, (_, k) => {
                       const beat = timeline.beats[start + k]!
                       const showName = k === 0 || beat.change
-                      const cls = `chart-beat${beat.index === current ? ' now' : ''}${selected?.has(beat.index) ? ' selected' : ''}${showName ? ' named' : ''}`
+                      const cls = `chart-beat${beat.index === current ? ' now' : ''}${selected?.has(beat.index) ? ' selected' : ''}${showName ? ' named' : ''}${marks?.has(beat.index) ? ` mark v-${marks.get(beat.index)}` : ''}`
                       const content = showName ? displayChord(beat.chord) : '·'
                       return onBeatTap ? (
                         <button key={k} className={cls} onClick={() => onBeatTap(beat.index)} aria-label={`Bar ${barNo + 1} beat ${k + 1}: ${beat.chord}`}>

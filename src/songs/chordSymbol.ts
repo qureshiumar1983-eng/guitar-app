@@ -82,3 +82,9 @@ export function shapeFor(symbol: string): ChordShape | undefined {
 export function displayChord(symbol: string): string {
   return symbol.replace(/([A-G])#/g, '$1♯').replace(/([A-G])b/g, '$1♭')
 }
+
+/** Canonical key for per-chord stats, so "F♯m", "F#m" and "F (easy)" group with their chord. */
+export function chordKey(symbol: string): string {
+  const s = symbol.replace(' (easy)', '')
+  return parseChord(s)?.symbol ?? s
+}

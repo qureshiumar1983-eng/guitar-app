@@ -1,11 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { BackIcon, PlayIcon } from '../../design/icons'
+import { BackIcon, MicIcon, PlayIcon } from '../../design/icons'
+import { usePracticeTimer } from '../../progress/usePracticeTimer'
+import { buildEvents, SongChordMatcher, SongListenChecker, summarise, type Graded, type ListenSummary, type Verdict } from '../../songs/listenCheck'
 import { capoFor } from '../../songs/chart'
-import { displayChord, shapeFor } from '../../songs/chordSymbol'
+import { chordKey, displayChord, shapeFor } from '../../songs/chordSymbol'
 import { beatAt, buildTimeline, nextChange, timeOfBeat } from '../../songs/timeline'
 import { storage, type SongRecord, type VideoSync } from '../../storage'
 import { ChordDiagram } from '../chords/ChordDiagram'
+import { MIC_ERRORS, useListener } from '../lessons/useListener'
 import '../chords/chords.css'
 import { ChartView } from './ChartView'
 import { useSong } from './useSong'
@@ -43,6 +46,33 @@ function PlayAlong({ song, sync, practice }: { song: SongRecord; sync?: VideoSyn
   const loopRef = useRef(loop)
   loopRef.current = loop
   const chartBox = useRef<HTMLDivElement>(null)
+  const speedRef = useRef(speed)
+  speedRef.current = speed
+
+  // Listening: judge each strum against the chart.
+  const capo = capoFor(chart, simplified)
+  const [askPhones, setAskPhones] = useState(false)
+  const [marks, setMarks] = useState<Map<number, Verdict>>(new Map())
+  const [last, setLast] = useState<Graded | null>(null)
+  const [summary, setSummary] = useState<ListenSummary | null>(null)
+  const checker = useMemo(() => {
+    const songChords = [...new Set(timeline.beats.map((b) => b.chord))]
+    return new SongListenChecker(buildEvents(timeline, offset, bpm), new SongChordMatcher(songChords, capo))
+  }, [timeline, offset, bpm, capo])
+  const session = useRef({ results: [] as Graded[], minSpeed: 1, playedSec: 0 })
+
+  const mic = useListener((f) => {
+    if (!controller || controller.status() !== 'playing') return
+    const graded = checker.push({ t: controller.time(), rate: speedRef.current, onset: f.onset, level: f.level, chroma: f.chroma })
+    if (graded.length === 0) return
+    session.current.results.push(...graded)
+    setLast(graded[graded.length - 1]!)
+    setMarks((prev) => {
+      const next = new Map(prev)
+      for (const g of graded) next.set(g.event.beat, g.verdict)
+      return next
+    })
+  })
 
   // Main clock loop: map media time to beats.
   useEffect(() => {
@@ -73,6 +103,52 @@ function PlayAlong({ song, sync, practice }: { song: SongRecord; sync?: VideoSyn
     return () => cancelAnimationFrame(raf)
   }, [controller, offset, bpm, timeline, per])
 
+  const playing = status === 'playing' || status === 'buffering'
+  usePracticeTimer(playing)
+
+  // Track how long was played, and the slowest speed used, for the run record.
+  useEffect(() => {
+    if (!playing) return
+    session.current.minSpeed = Math.min(session.current.minSpeed, speed)
+    const started = performance.now()
+    return () => {
+      session.current.playedSec += (performance.now() - started) / 1000
+    }
+  }, [playing, speed])
+
+  /** Save the run (and show a summary when listening) on pause, end or leaving. */
+  const saveRun = useRef<(show: boolean) => void>(() => {})
+  saveRun.current = (show: boolean) => {
+    const sess = session.current
+    if (sess.playedSec < 20 && sess.results.length === 0) return
+    const listened = sess.results.length >= 4
+    const sum = listened ? summarise(sess.results) : null
+    void storage().songProgress.recordRun(song.id, { accuracy: sum?.accuracy, graded: sum?.graded ?? 0, speed: sess.minSpeed })
+    if (listened) {
+      void storage().chordStats.record(
+        sess.results.filter((r) => r.verdict !== 'missed').map((r) => ({ chord: chordKey(r.event.chord), correct: r.verdict !== 'wrong' })),
+      )
+    }
+    session.current = { results: [], minSpeed: speedRef.current, playedSec: 0 }
+    if (show && sum) setSummary(sum)
+  }
+  useEffect(() => {
+    if (status === 'paused' || status === 'ended') saveRun.current(true)
+  }, [status])
+  useEffect(() => () => saveRun.current(false), [])
+
+  const toggleListen = () => {
+    if (mic.listening) {
+      mic.stop()
+      setLast(null)
+    } else setAskPhones(true)
+  }
+  const startListening = () => {
+    setAskPhones(false)
+    setMarks(new Map())
+    void mic.start()
+  }
+
   const availableRates = controller?.rates() ?? [1]
   const changeSpeed = (r: number) => {
     setSpeed(r)
@@ -94,12 +170,10 @@ function PlayAlong({ song, sync, practice }: { song: SongRecord; sync?: VideoSyn
     if (!practice && song.videoId) void storage().syncs.put({ songId: song.id, videoId: song.videoId, offsetSec: next, bpm })
   }
 
-  const playing = status === 'playing' || status === 'buffering'
   const current = beat >= 0 ? timeline.beats[beat] : undefined
   const upcoming = nextChange(timeline, beat < 0 ? -1 : beat)
   const nowChord = current?.chord ?? timeline.beats[0]?.chord ?? ''
   const nowShape = shapeFor(nowChord)
-  const capo = capoFor(chart, simplified)
   const currentSpan = beat >= 0 ? timeline.spans.findIndex((s) => beat >= s.startBeat && beat < s.endBeat) : -1
 
   return (
@@ -116,7 +190,19 @@ function PlayAlong({ song, sync, practice }: { song: SongRecord; sync?: VideoSyn
             {simplified ? ' · Beginner chords' : ''}
           </div>
         </div>
+        <button
+          className={`btn ${mic.listening ? 'btn-primary' : 'btn-secondary'} listen-btn`}
+          aria-pressed={mic.listening}
+          onClick={toggleListen}
+        >
+          <MicIcon /> {mic.listening ? 'Listening' : 'Listen'}
+        </button>
       </header>
+      {mic.error && (
+        <p className="notice" role="alert">
+          {MIC_ERRORS[mic.error]}
+        </p>
+      )}
 
       {!practice && <div className="video-frame" ref={host} />}
       {error && (
@@ -135,6 +221,7 @@ function PlayAlong({ song, sync, practice }: { song: SongRecord; sync?: VideoSyn
         <div className="now">
           <div className="now-label muted">{countIn ? `Starts in ${countIn}` : current ? 'Now' : 'First'}</div>
           <div className="now-chord">{displayChord(nowChord)}</div>
+          {mic.listening && <VerdictBadge result={last} />}
           <div className="beat-dots">
             {Array.from({ length: per }, (_, k) => (
               <span key={k} className={current && current.beatInBar === k ? 'on' : ''} />
@@ -153,7 +240,7 @@ function PlayAlong({ song, sync, practice }: { song: SongRecord; sync?: VideoSyn
       </section>
 
       <div className="chart-scroll" ref={chartBox}>
-        <ChartView timeline={timeline} current={beat} loopSpan={loop} scrollRef={chartBox} />
+        <ChartView timeline={timeline} current={beat} loopSpan={loop} scrollRef={chartBox} marks={mic.listening || summary ? marks : undefined} />
       </div>
 
       <footer className="player-controls">
@@ -201,6 +288,45 @@ function PlayAlong({ song, sync, practice }: { song: SongRecord; sync?: VideoSyn
         {!practice && <p className="muted small" style={{ textAlign: 'center' }}>− / + move the chart if it runs ahead or behind</p>}
       </footer>
 
+      {askPhones && (
+        <div className="sheet-backdrop" onClick={() => setAskPhones(false)}>
+          <div className="sheet stack" role="dialog" aria-label="Use headphones" onClick={(e) => e.stopPropagation()}>
+            <h2>🎧 Put headphones on</h2>
+            <p className="muted">
+              The app listens through the microphone. With headphones it hears only your guitar, not the {practice ? 'click track' : 'song'}.
+            </p>
+            <button className="btn btn-primary btn-lg btn-block" onClick={startListening}>
+              I'm wearing headphones
+            </button>
+            <button className="btn btn-ghost btn-block" onClick={() => setAskPhones(false)}>
+              Not now
+            </button>
+          </div>
+        </div>
+      )}
+
+      {summary && (
+        <div className="sheet-backdrop" onClick={() => setSummary(null)}>
+          <div className="sheet stack" role="dialog" aria-label="How it went" onClick={(e) => e.stopPropagation()}>
+            <h2>{summary.accuracy >= 80 ? 'Great playing!' : summary.accuracy >= 50 ? 'Getting there' : 'Keep at it'}</h2>
+            <p className="summary-score">
+              <span className="big-num">{summary.accuracy}%</span>
+              <span className="muted"> of {summary.graded} chords</span>
+            </p>
+            <ul className="summary-list">
+              <li className="v-right">✓ Right: {summary.right}</li>
+              <li className="v-late">⏱ Late: {summary.late}</li>
+              <li className="v-wrong">✗ Wrong chord: {summary.wrong}</li>
+              <li className="v-missed">– Missed: {summary.missed}</li>
+            </ul>
+            {speed < 1 && summary.accuracy >= 80 && <p className="muted">Try the next speed up when you're ready.</p>}
+            <button className="btn btn-primary btn-lg btn-block" onClick={() => setSummary(null)}>
+              Keep practising
+            </button>
+          </div>
+        </div>
+      )}
+
       {showLoops && (
         <div className="sheet-backdrop" onClick={() => setShowLoops(false)}>
           <div className="sheet" role="dialog" aria-label="Loop a section" onClick={(e) => e.stopPropagation()}>
@@ -219,5 +345,24 @@ function PlayAlong({ song, sync, practice }: { song: SongRecord; sync?: VideoSyn
         </div>
       )}
     </main>
+  )
+}
+
+const VERDICT_TEXT: Record<Verdict, { icon: string; label: string }> = {
+  right: { icon: '✓', label: 'Right' },
+  late: { icon: '⏱', label: 'Late' },
+  wrong: { icon: '✗', label: 'Wrong' },
+  missed: { icon: '–', label: 'Missed' },
+}
+
+function VerdictBadge({ result }: { result: Graded | null }) {
+  if (!result) return <div className="verdict muted small">Listening…</div>
+  const v = VERDICT_TEXT[result.verdict]
+  const extra = result.verdict === 'wrong' && result.heard ? ` (heard ${displayChord(result.heard)})` : ''
+  return (
+    <div key={result.event.n + result.verdict} className={`verdict v-${result.verdict}`}>
+      {v.icon} {v.label}
+      {extra}
+    </div>
   )
 }

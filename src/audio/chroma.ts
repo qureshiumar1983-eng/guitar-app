@@ -106,3 +106,22 @@ export function missingPitchClasses(chroma: Chroma, target: Pick<ChordShape, 'fr
   const max = Math.max(...chroma)
   return pcs.filter((pc) => chroma[pc]! < max * 0.3)
 }
+
+/** Template for a set of pitch classes (root first), with the same overtone weights as `chordTemplate`. */
+export function pitchClassTemplate(pcs: number[]): Chroma {
+  const t = new Float32Array(12)
+  pcs.forEach((pc, i) => {
+    const w = i === 0 ? 1.5 : 1 // the root is usually doubled on guitar
+    t[pc % 12]! += w
+    t[(pc + 7) % 12]! += 0.3 * w
+    t[(pc + 4) % 12]! += 0.12 * w
+  })
+  return normalise(t)
+}
+
+/** Shift a chroma up by `semitones` (e.g. for a capo). */
+export function rotateChroma(c: ArrayLike<number>, semitones: number): Chroma {
+  const out = new Float32Array(12)
+  for (let i = 0; i < 12; i++) out[(i + semitones + 120) % 12] = c[i]!
+  return out
+}

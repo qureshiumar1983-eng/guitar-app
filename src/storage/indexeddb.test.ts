@@ -34,3 +34,28 @@ describe('songs and syncs', () => {
     expect(await s.songs.all()).toHaveLength(0)
   })
 })
+
+describe('progress stores', () => {
+  it('merges chord stats, tracks song runs and practice time', async () => {
+    const s = createIndexedDbStorage('progress-test')
+    await s.chordStats.record([
+      { chord: 'G', correct: true },
+      { chord: 'G', correct: false },
+      { chord: 'C', correct: true },
+    ])
+    await s.chordStats.record([{ chord: 'G', correct: true }])
+    const stats = new Map((await s.chordStats.all()).map((x) => [x.chord, x]))
+    expect(stats.get('G')).toMatchObject({ attempts: 3, correct: 2 })
+    expect(stats.get('C')).toMatchObject({ attempts: 1, correct: 1 })
+
+    await s.songProgress.recordRun('a', { accuracy: 95, graded: 40, speed: 0.75 })
+    expect((await s.songProgress.get('a'))!.learned).toBe(false) // not full speed
+    await s.songProgress.recordRun('a', { accuracy: 85, graded: 40, speed: 1 })
+    await s.songProgress.recordRun('a', { accuracy: 20, graded: 5, speed: 1 })
+    expect(await s.songProgress.get('a')).toMatchObject({ plays: 3, bestAccuracy: 95, learned: true })
+
+    await s.practice.add(30, '2026-03-01')
+    await s.practice.add(45, '2026-03-01')
+    expect(await s.practice.all()).toMatchObject([{ date: '2026-03-01', seconds: 75 }])
+  })
+})

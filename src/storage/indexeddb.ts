@@ -8,7 +8,17 @@ import {
   type SongRecord,
   type SongRepo,
   type Storage,
+  type ChordStat,
+  type ChordStatRepo,
+  type PracticeDay,
+  type PracticeRepo,
+  type SongProgress,
+  type SongProgressRepo,
+  type SongRun,
   type VideoSync,
+  LEARNED_MIN_ACCURACY,
+  LEARNED_MIN_GRADED,
+  localDate,
   type VideoSyncRepo,
 } from './types'
 
@@ -17,10 +27,13 @@ export interface GuitarDB extends DBSchema {
   lessonProgress: { key: string; value: LessonProgress }
   songs: { key: string; value: SongRecord }
   videoSyncs: { key: string; value: VideoSync }
+  chordStats: { key: string; value: ChordStat }
+  songProgress: { key: string; value: SongProgress }
+  practiceDays: { key: string; value: PracticeDay }
 }
 
 export const DB_NAME = 'guitar-app'
-const DB_VERSION = 3
+const DB_VERSION = 4
 
 export function openGuitarDb(name = DB_NAME): Promise<IDBPDatabase<GuitarDB>> {
   return openDB<GuitarDB>(name, DB_VERSION, {
@@ -31,6 +44,11 @@ export function openGuitarDb(name = DB_NAME): Promise<IDBPDatabase<GuitarDB>> {
       if (oldVersion < 3) {
         db.createObjectStore('songs', { keyPath: 'id' })
         db.createObjectStore('videoSyncs', { keyPath: 'key' })
+      }
+      if (oldVersion < 4) {
+        db.createObjectStore('chordStats', { keyPath: 'chord' })
+        db.createObjectStore('songProgress', { keyPath: 'songId' })
+        db.createObjectStore('practiceDays', { keyPath: 'date' })
       }
     },
   })
@@ -112,6 +130,67 @@ class IdbVideoSyncRepo implements VideoSyncRepo {
   }
 }
 
+class IdbChordStatRepo implements ChordStatRepo {
+  constructor(private readonly db: Db) {}
+  async all() {
+    return (await this.db).getAll('chordStats')
+  }
+  async record(results: { chord: string; correct: boolean }[]) {
+    if (results.length === 0) return
+    const tx = (await this.db).transaction('chordStats', 'readwrite')
+    const now = Date.now()
+    const merged = new Map<string, ChordStat>()
+    for (const r of results) {
+      const prev = merged.get(r.chord) ?? (await tx.store.get(r.chord)) ?? { chord: r.chord, attempts: 0, correct: 0, updatedAt: now }
+      merged.set(r.chord, { ...prev, attempts: prev.attempts + 1, correct: prev.correct + (r.correct ? 1 : 0), updatedAt: now })
+    }
+    await Promise.all([...merged.values()].map((v) => tx.store.put(v)))
+    await tx.done
+  }
+}
+
+class IdbSongProgressRepo implements SongProgressRepo {
+  constructor(private readonly db: Db) {}
+  async all() {
+    return (await this.db).getAll('songProgress')
+  }
+  async get(songId: string) {
+    return (await this.db).get('songProgress', songId)
+  }
+  async recordRun(songId: string, run: SongRun) {
+    const tx = (await this.db).transaction('songProgress', 'readwrite')
+    const prev = await tx.store.get(songId)
+    const now = Date.now()
+    const acc = run.accuracy ?? 0
+    const learnedNow = run.accuracy !== undefined && run.speed >= 1 && run.graded >= LEARNED_MIN_GRADED && acc >= LEARNED_MIN_ACCURACY
+    const next: SongProgress = {
+      songId,
+      plays: (prev?.plays ?? 0) + 1,
+      bestAccuracy: Math.max(prev?.bestAccuracy ?? 0, Math.round(acc)),
+      learned: (prev?.learned ?? false) || learnedNow,
+      lastPlayed: now,
+      updatedAt: now,
+    }
+    await tx.store.put(next)
+    await tx.done
+    return next
+  }
+}
+
+class IdbPracticeRepo implements PracticeRepo {
+  constructor(private readonly db: Db) {}
+  async all() {
+    return (await this.db).getAll('practiceDays')
+  }
+  async add(seconds: number, date = localDate()) {
+    if (seconds <= 0) return
+    const tx = (await this.db).transaction('practiceDays', 'readwrite')
+    const prev = await tx.store.get(date)
+    await tx.store.put({ date, seconds: (prev?.seconds ?? 0) + seconds, updatedAt: Date.now() })
+    await tx.done
+  }
+}
+
 export function createIndexedDbStorage(name = DB_NAME): Storage {
   const db = openGuitarDb(name)
   return {
@@ -119,5 +198,8 @@ export function createIndexedDbStorage(name = DB_NAME): Storage {
     lessons: new IdbLessonProgressRepo(db),
     songs: new IdbSongRepo(db),
     syncs: new IdbVideoSyncRepo(db),
+    chordStats: new IdbChordStatRepo(db),
+    songProgress: new IdbSongProgressRepo(db),
+    practice: new IdbPracticeRepo(db),
   }
 }

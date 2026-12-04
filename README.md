@@ -15,7 +15,7 @@ Sample charts are in [samples/](samples/).
 | 1 | App shell, design system, tuner, chord library | ✅ done |
 | 2 | Lessons and levels with checked exercises | ✅ done |
 | 3 | Song import, YouTube play-along, sync, speed and loop | ✅ done |
-| 4 | Listening feedback, progress dashboard | |
+| 4 | Listening feedback, progress dashboard | ✅ done |
 | 5 | Accounts and sync (ASP.NET Core + Postgres) | |
 
 ## Stack
@@ -179,3 +179,20 @@ samples/      sample song charts
 
 Chart format: `docs/chart.schema.json`. On iPhone, if the video doesn't start
 from the Play button the first time, tap the video itself once.
+
+## Listening and progress
+
+- **Listen while you play.** In play-along, tap **Listen** (top right). The app asks
+  you to put headphones on, because the microphone would otherwise hear the song
+  too. Each chord change, and the start of each bar, is checked:
+  ✓ **Right**, ⏱ **Late** (more than ~180 ms after the beat, measured in real
+  time, so slowed-down playback is judged fairly), ✗ **Wrong** (with the chord it
+  heard), or – **Missed**. Marks appear on the chart, and pausing shows a summary.
+- Charts written for a capo are matched at the pitch that actually sounds.
+- **A song counts as learned** after a listening run at 100% speed with at least
+  30 chords checked and 80% or better (late counts half).
+- **Progress** on the home screen: practice streak (a day counts after one
+  minute), minutes in the last 7 days, lessons done, songs learned, and accuracy
+  per chord (weakest first, from lessons and song listening; tap one to see its
+  diagram). Practice time counts while a lesson is open or a song is playing.
+

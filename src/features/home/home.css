@@ -1,0 +1,118 @@
+.home .hero-card svg {
+  width: 28px;
+  height: 28px;
+}
+.hero-kicker {
+  font-weight: 600;
+  opacity: 0.9;
+}
+.hero-title {
+  font-size: var(--text-xl);
+  margin: 0;
+}
+
+.section-title {
+  font-size: var(--text-lg);
+  margin: var(--space-2) 0 0;
+}
+
+/* ---------- Stat tiles ---------- */
+.stat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+.stat.card {
+  padding: var(--space-4);
+}
+.stat-label {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.stat-value {
+  font-family: var(--font-num);
+  font-size: var(--text-2xl);
+  font-weight: 800;
+  line-height: 1.1;
+  margin-top: var(--space-1);
+}
+.stat-unit {
+  font-size: var(--text-md);
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+/* ---------- Week chart ---------- */
+.week-chart {
+  margin: 0;
+}
+.week-chart svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+.week-chart .bar {
+  fill: var(--chart-bar);
+  transition: opacity 0.15s;
+}
+.week-chart .bar-empty {
+  fill: var(--border);
+}
+.week-chart .axis {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+.week-chart text {
+  font-family: var(--font);
+  font-size: 13px;
+  fill: var(--text-muted);
+}
+.week-chart .value {
+  fill: var(--text);
+  font-weight: 700;
+}
+.week-chart .day.today {
+  fill: var(--text);
+  font-weight: 700;
+}
+
+/* ---------- Chord accuracy ---------- */
+.acc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.acc-row {
+  display: grid;
+  grid-template-columns: 3.2rem 1fr 5.5rem;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 48px;
+  color: var(--text);
+  text-decoration: none;
+}
+.acc-name {
+  font-weight: 700;
+  font-size: var(--text-md);
+}
+.acc-track {
+  height: 12px;
+  background: var(--surface-2);
+  border-radius: 0 4px 4px 0;
+  overflow: hidden;
+}
+.acc-bar {
+  display: block;
+  height: 100%;
+  background: var(--chart-bar);
+  border-radius: 0 4px 4px 0; /* square on the baseline, rounded data end */
+}
+.acc-value {
+  text-align: right;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}

@@ -6,6 +6,7 @@ import { findLesson, nextLesson } from '../../content/lessons'
 import type { ExerciseResult, Lesson } from '../../content/types'
 import { chordMidiNotes, findChord } from '../../music/chords'
 import { storage } from '../../storage'
+import { usePracticeTimer } from '../../progress/usePracticeTimer'
 import { ChordDiagram } from '../chords/ChordDiagram'
 import { Fretboard } from './Fretboard'
 import { ChangesExercise } from './exercises/ChangesExercise'
@@ -40,6 +41,7 @@ function LessonFlow({ lesson }: { lesson: Lesson }) {
   const [result, setResult] = useState<ExerciseResult | null>(null)
   const exerciseStep = lesson.steps.length
   const next = nextLesson(lesson.id)
+  usePracticeTimer(true)
 
   const finish = useCallback(
     (r: ExerciseResult) => {

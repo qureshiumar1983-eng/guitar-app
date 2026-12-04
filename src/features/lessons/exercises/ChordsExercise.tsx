@@ -4,6 +4,8 @@ import type { Exercise, ExerciseResult } from '../../../content/types'
 import { PlayIcon } from '../../../design/icons'
 import { chordMidiNotes, findChord, type ChordShape } from '../../../music/chords'
 import { STANDARD_TUNING } from '../../../music/tuning'
+import { chordKey } from '../../../songs/chordSymbol'
+import { storage } from '../../../storage'
 import { ChordDiagram } from '../../chords/ChordDiagram'
 import { ChordSequenceChecker, type ChordFeedback } from '../checkers'
 import { useListener } from '../useListener'
@@ -35,6 +37,8 @@ export function ChordsExercise({ exercise, onFinish }: Props) {
     const r = checker.current.push(f)
     if (!r) return
     attempts.current++
+    const tried = chords[r.matched ? r.index - 1 : r.index]
+    if (tried) void storage().chordStats.record([{ chord: chordKey(tried.name), correct: r.matched }])
     setFeedback({ ...r, forIndex: r.matched ? r.index - 1 : r.index })
     setIndex(r.index)
     if (r.done && !finished.current) {

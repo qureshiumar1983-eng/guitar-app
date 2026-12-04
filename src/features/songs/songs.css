@@ -436,3 +436,82 @@ button.chart-beat {
   padding: 0 var(--space-3);
   white-space: nowrap;
 }
+
+/* ---------- Listening feedback ---------- */
+.listen-btn {
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+}
+.listen-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+.verdict {
+  font-weight: 700;
+  font-size: var(--text-md);
+  animation: verdict-in 0.18s var(--ease);
+}
+@keyframes verdict-in {
+  from {
+    transform: scale(0.85);
+    opacity: 0;
+  }
+}
+.v-right {
+  color: var(--success);
+}
+.v-late {
+  color: var(--warning);
+}
+.v-wrong {
+  color: var(--danger);
+}
+.v-missed {
+  color: var(--text-muted);
+}
+
+/* Verdict glyph on the chart beat: colour plus a symbol, never colour alone. */
+.chart-beat.mark {
+  position: relative;
+}
+.chart-beat.mark::after {
+  position: absolute;
+  top: 0;
+  right: 2px;
+  font-size: 0.7rem;
+  line-height: 1;
+}
+.chart-beat.mark.v-right::after {
+  content: '✓';
+}
+.chart-beat.mark.v-late::after {
+  content: '⏱';
+}
+.chart-beat.mark.v-wrong::after {
+  content: '✗';
+}
+.chart-beat.mark.v-missed::after {
+  content: '–';
+}
+
+.summary-score {
+  margin: 0;
+}
+.big-num {
+  font-family: var(--font-num);
+  font-size: var(--text-2xl);
+  font-weight: 800;
+  color: var(--text);
+}
+.summary-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+  font-weight: 600;
+}
