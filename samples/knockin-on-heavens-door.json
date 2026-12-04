@@ -1,0 +1,268 @@
+{
+  "schemaVersion": 1,
+  "id": "bob-dylan-knockin-on-heavens-door",
+  "title": "Knockin' on Heaven's Door",
+  "artist": "Bob Dylan",
+  "key": "G",
+  "tempo": 69,
+  "timeSignature": {
+    "beats": 4,
+    "unit": 4
+  },
+  "capo": 0,
+  "difficulty": "beginner",
+  "strumming": {
+    "subdivision": 8,
+    "pattern": "D.DU.UDU"
+  },
+  "sections": [
+    {
+      "type": "intro",
+      "bars": [
+        [
+          "G",
+          "G",
+          "G",
+          "G"
+        ],
+        [
+          "D",
+          "D",
+          "D",
+          "D"
+        ],
+        [
+          "Am",
+          "Am",
+          "Am",
+          "Am"
+        ],
+        [
+          "Am",
+          "Am",
+          "Am",
+          "Am"
+        ]
+      ]
+    },
+    {
+      "type": "verse",
+      "label": "Verse 1",
+      "bars": [
+        [
+          "G",
+          "G",
+          "G",
+          "G"
+        ],
+        [
+          "D",
+          "D",
+          "D",
+          "D"
+        ],
+        [
+          "Am",
+          "Am",
+          "Am",
+          "Am"
+        ],
+        [
+          "Am",
+          "Am",
+          "Am",
+          "Am"
+        ],
+        [
+          "G",
+          "G",
+          "G",
+          "G"
+        ],
+        [
+          "D",
+          "D",
+          "D",
+          "D"
+        ],
+        [
+          "C",
+          "C",
+          "C",
+          "C"
+        ],
+        [
+          "C",
+          "C",
+          "C",
+          "C"
+        ]
+      ]
+    },
+    {
+      "type": "chorus",
+      "repeat": 2,
+      "bars": [
+        [
+          "G",
+          "G",
+          "G",
+          "G"
+        ],
+        [
+          "D",
+          "D",
+          "D",
+          "D"
+        ],
+        [
+          "Am",
+          "Am",
+          "Am",
+          "Am"
+        ],
+        [
+          "Am",
+          "Am",
+          "Am",
+          "Am"
+        ],
+        [
+          "G",
+          "G",
+          "G",
+          "G"
+        ],
+        [
+          "D",
+          "D",
+          "D",
+          "D"
+        ],
+        [
+          "C",
+          "C",
+          "C",
+          "C"
+        ],
+        [
+          "C",
+          "C",
+          "C",
+          "C"
+        ]
+      ]
+    },
+    {
+      "type": "verse",
+      "label": "Verse 2",
+      "bars": [
+        [
+          "G",
+          "G",
+          "G",
+          "G"
+        ],
+        [
+          "D",
+          "D",
+          "D",
+          "D"
+        ],
+        [
+          "Am",
+          "Am",
+          "Am",
+          "Am"
+        ],
+        [
+          "Am",
+          "Am",
+          "Am",
+          "Am"
+        ],
+        [
+          "G",
+          "G",
+          "G",
+          "G"
+        ],
+        [
+          "D",
+          "D",
+          "D",
+          "D"
+        ],
+        [
+          "C",
+          "C",
+          "C",
+          "C"
+        ],
+        [
+          "C",
+          "C",
+          "C",
+          "C"
+        ]
+      ]
+    },
+    {
+      "type": "chorus",
+      "repeat": 2,
+      "bars": [
+        [
+          "G",
+          "G",
+          "G",
+          "G"
+        ],
+        [
+          "D",
+          "D",
+          "D",
+          "D"
+        ],
+        [
+          "Am",
+          "Am",
+          "Am",
+          "Am"
+        ],
+        [
+          "Am",
+          "Am",
+          "Am",
+          "Am"
+        ],
+        [
+          "G",
+          "G",
+          "G",
+          "G"
+        ],
+        [
+          "D",
+          "D",
+          "D",
+          "D"
+        ],
+        [
+          "C",
+          "C",
+          "C",
+          "C"
+        ],
+        [
+          "C",
+          "C",
+          "C",
+          "C"
+        ]
+      ]
+    }
+  ],
+  "youtube": {
+    "searchQuery": "Bob Dylan Knockin' on Heaven's Door"
+  }
+}

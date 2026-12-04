@@ -1,0 +1,413 @@
+{
+  "schemaVersion": 1,
+  "id": "ben-e-king-stand-by-me",
+  "title": "Stand By Me",
+  "artist": "Ben E. King",
+  "key": "A",
+  "tempo": 118,
+  "timeSignature": {
+    "beats": 4,
+    "unit": 4
+  },
+  "capo": 0,
+  "difficulty": "beginner",
+  "strumming": {
+    "subdivision": 8,
+    "pattern": "D.D.DUDU"
+  },
+  "sections": [
+    {
+      "type": "intro",
+      "repeat": 2,
+      "bars": [
+        [
+          "A",
+          "A",
+          "A",
+          "A"
+        ],
+        [
+          "A",
+          "A",
+          "A",
+          "A"
+        ],
+        [
+          "F#m",
+          "F#m",
+          "F#m",
+          "F#m"
+        ],
+        [
+          "F#m",
+          "F#m",
+          "F#m",
+          "F#m"
+        ],
+        [
+          "D",
+          "D",
+          "D",
+          "D"
+        ],
+        [
+          "E",
+          "E",
+          "E",
+          "E"
+        ],
+        [
+          "A",
+          "A",
+          "A",
+          "A"
+        ],
+        [
+          "A",
+          "A",
+          "A",
+          "A"
+        ]
+      ]
+    },
+    {
+      "type": "verse",
+      "label": "Verse 1",
+      "repeat": 2,
+      "bars": [
+        [
+          "A",
+          "A",
+          "A",
+          "A"
+        ],
+        [
+          "A",
+          "A",
+          "A",
+          "A"
+        ],
+        [
+          "F#m",
+          "F#m",
+          "F#m",
+          "F#m"
+        ],
+        [
+          "F#m",
+          "F#m",
+          "F#m",
+          "F#m"
+        ],
+        [
+          "D",
+          "D",
+          "D",
+          "D"
+        ],
+        [
+          "E",
+          "E",
+          "E",
+          "E"
+        ],
+        [
+          "A",
+          "A",
+          "A",
+          "A"
+        ],
+        [
+          "A",
+          "A",
+          "A",
+          "A"
+        ]
+      ]
+    },
+    {
+      "type": "chorus",
+      "repeat": 2,
+      "bars": [
+        [
+          "A",
+          "A",
+          "A",
+          "A"
+        ],
+        [
+          "A",
+          "A",
+          "A",
+          "A"
+        ],
+        [
+          "F#m",
+          "F#m",
+          "F#m",
+          "F#m"
+        ],
+        [
+          "F#m",
+          "F#m",
+          "F#m",
+          "F#m"
+        ],
+        [
+          "D",
+          "D",
+          "D",
+          "D"
+        ],
+        [
+          "E",
+          "E",
+          "E",
+          "E"
+        ],
+        [
+          "A",
+          "A",
+          "A",
+          "A"
+        ],
+        [
+          "A",
+          "A",
+          "A",
+          "A"
+        ]
+      ]
+    },
+    {
+      "type": "verse",
+      "label": "Verse 2",
+      "repeat": 2,
+      "bars": [
+        [
+          "A",
+          "A",
+          "A",
+          "A"
+        ],
+        [
+          "A",
+          "A",
+          "A",
+          "A"
+        ],
+        [
+          "F#m",
+          "F#m",
+          "F#m",
+          "F#m"
+        ],
+        [
+          "F#m",
+          "F#m",
+          "F#m",
+          "F#m"
+        ],
+        [
+          "D",
+          "D",
+          "D",
+          "D"
+        ],
+        [
+          "E",
+          "E",
+          "E",
+          "E"
+        ],
+        [
+          "A",
+          "A",
+          "A",
+          "A"
+        ],
+        [
+          "A",
+          "A",
+          "A",
+          "A"
+        ]
+      ]
+    },
+    {
+      "type": "chorus",
+      "repeat": 2,
+      "bars": [
+        [
+          "A",
+          "A",
+          "A",
+          "A"
+        ],
+        [
+          "A",
+          "A",
+          "A",
+          "A"
+        ],
+        [
+          "F#m",
+          "F#m",
+          "F#m",
+          "F#m"
+        ],
+        [
+          "F#m",
+          "F#m",
+          "F#m",
+          "F#m"
+        ],
+        [
+          "D",
+          "D",
+          "D",
+          "D"
+        ],
+        [
+          "E",
+          "E",
+          "E",
+          "E"
+        ],
+        [
+          "A",
+          "A",
+          "A",
+          "A"
+        ],
+        [
+          "A",
+          "A",
+          "A",
+          "A"
+        ]
+      ]
+    },
+    {
+      "type": "interlude",
+      "repeat": 2,
+      "bars": [
+        [
+          "A",
+          "A",
+          "A",
+          "A"
+        ],
+        [
+          "A",
+          "A",
+          "A",
+          "A"
+        ],
+        [
+          "F#m",
+          "F#m",
+          "F#m",
+          "F#m"
+        ],
+        [
+          "F#m",
+          "F#m",
+          "F#m",
+          "F#m"
+        ],
+        [
+          "D",
+          "D",
+          "D",
+          "D"
+        ],
+        [
+          "E",
+          "E",
+          "E",
+          "E"
+        ],
+        [
+          "A",
+          "A",
+          "A",
+          "A"
+        ],
+        [
+          "A",
+          "A",
+          "A",
+          "A"
+        ]
+      ]
+    },
+    {
+      "type": "chorus",
+      "repeat": 2,
+      "bars": [
+        [
+          "A",
+          "A",
+          "A",
+          "A"
+        ],
+        [
+          "A",
+          "A",
+          "A",
+          "A"
+        ],
+        [
+          "F#m",
+          "F#m",
+          "F#m",
+          "F#m"
+        ],
+        [
+          "F#m",
+          "F#m",
+          "F#m",
+          "F#m"
+        ],
+        [
+          "D",
+          "D",
+          "D",
+          "D"
+        ],
+        [
+          "E",
+          "E",
+          "E",
+          "E"
+        ],
+        [
+          "A",
+          "A",
+          "A",
+          "A"
+        ],
+        [
+          "A",
+          "A",
+          "A",
+          "A"
+        ]
+      ]
+    }
+  ],
+  "simplified": {
+    "capo": 2,
+    "chordMap": {
+      "A": "G",
+      "F#m": "Em",
+      "D": "C",
+      "E": "D"
+    },
+    "note": "Capo 2 with G, Em, C and D shapes avoids the F#m barre chord."
+  },
+  "youtube": {
+    "searchQuery": "Ben E. King Stand By Me"
+  }
+}
