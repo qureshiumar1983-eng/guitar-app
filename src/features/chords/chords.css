@@ -1,0 +1,120 @@
+.chord-diagram {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.cd-nut {
+  fill: var(--text);
+}
+
+.cd-fret {
+  stroke: var(--fret);
+  stroke-width: 1.2;
+}
+
+.cd-string {
+  stroke: var(--string);
+}
+
+.cd-string-active {
+  stroke: var(--primary);
+  stroke-width: 3;
+}
+
+.cd-open {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.8;
+}
+
+.cd-muted line {
+  stroke: var(--text-muted);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.cd-dot {
+  fill: var(--dot);
+}
+
+.cd-finger {
+  fill: var(--on-dot);
+  font-size: 10px;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.cd-basefret {
+  fill: var(--text-muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.chord-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(98px, 1fr));
+  gap: var(--space-3);
+}
+
+.chord-card {
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  padding: var(--space-3) var(--space-3) var(--space-2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  cursor: pointer;
+  transition: transform 0.12s var(--ease);
+}
+
+.chord-card:active {
+  transform: scale(0.96);
+}
+
+.chord-card-name {
+  font-size: var(--text-lg);
+  font-weight: 800;
+}
+
+.chord-detail-diagram {
+  max-width: 250px;
+  margin: 0 auto;
+  width: 66%;
+}
+
+.screen.chord-detail {
+  gap: var(--space-4);
+  padding-top: var(--space-3);
+}
+
+.chord-notes {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.note-pill {
+  min-width: 44px;
+  padding: 6px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  font-weight: 700;
+  text-align: center;
+  font-size: var(--text-sm);
+}
+
+.chord-title {
+  text-align: center;
+}
+
+.chord-title-name {
+  font-size: 2.75rem;
+  font-weight: 800;
+  line-height: 1;
+}

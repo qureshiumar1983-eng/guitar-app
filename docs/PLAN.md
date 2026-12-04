@@ -108,4 +108,4 @@ service worker needs a *trusted* certificate before you can install the PWA.
    with HTTPS (Azure Static Web Apps, Netlify, Cloudflare Pages). Best for
    installing the PWA and daily use.
 
-The README will carry exact commands once phase 1 adds the scripts.
+Exact commands for macOS, Windows and iPhone are in the README.
