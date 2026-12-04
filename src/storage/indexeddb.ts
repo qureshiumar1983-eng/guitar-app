@@ -30,10 +30,21 @@ export interface GuitarDB extends DBSchema {
   chordStats: { key: string; value: ChordStat }
   songProgress: { key: string; value: SongProgress }
   practiceDays: { key: string; value: PracticeDay }
+  /** Records changed locally and not yet sent to the sync server. */
+  pending: { key: string; value: PendingChange }
+}
+
+export interface PendingChange {
+  id: string // `${collection}\n${key}`
+  collection: string
+  key: string
+  deleted: boolean
+  /** When it was marked; lets sync clear only marks it has sent. */
+  at: number
 }
 
 export const DB_NAME = 'guitar-app'
-const DB_VERSION = 4
+const DB_VERSION = 5
 
 export function openGuitarDb(name = DB_NAME): Promise<IDBPDatabase<GuitarDB>> {
   return openDB<GuitarDB>(name, DB_VERSION, {
@@ -50,6 +61,7 @@ export function openGuitarDb(name = DB_NAME): Promise<IDBPDatabase<GuitarDB>> {
         db.createObjectStore('songProgress', { keyPath: 'songId' })
         db.createObjectStore('practiceDays', { keyPath: 'date' })
       }
+      if (oldVersion < 5) db.createObjectStore('pending', { keyPath: 'id' })
     },
   })
 }
@@ -191,8 +203,7 @@ class IdbPracticeRepo implements PracticeRepo {
   }
 }
 
-export function createIndexedDbStorage(name = DB_NAME): Storage {
-  const db = openGuitarDb(name)
+export function createIndexedDbStorage(name = DB_NAME, db: Db = openGuitarDb(name)): Storage {
   return {
     settings: new IdbSettingsRepo(db),
     lessons: new IdbLessonProgressRepo(db),

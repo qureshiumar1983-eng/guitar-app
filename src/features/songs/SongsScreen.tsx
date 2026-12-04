@@ -4,15 +4,17 @@ import { ScreenHeader } from '../../app/ScreenHeader'
 import { ChevronIcon, SongsIcon } from '../../design/icons'
 import { addSamples, seedSamplesOnce } from '../../songs/samples'
 import { storage, type SongRecord } from '../../storage'
+import { useRemoteChanges } from '../../sync/SyncProvider'
 import './songs.css'
 
 export function SongsScreen() {
   const [songs, setSongs] = useState<SongRecord[] | null>(null)
 
   const load = async () => setSongs(await storage().songs.all())
+  const remote = useRemoteChanges()
   useEffect(() => {
     void seedSamplesOnce().then(load)
-  }, [])
+  }, [remote])
 
   return (
     <main className="screen">

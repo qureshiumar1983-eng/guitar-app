@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { chordAccuracy, lastDays, practiceStreak, type ChordAccuracy, type DayMinutes } from '../../progress/stats'
 import { storage, type SongProgress, type SongRecord } from '../../storage'
+import { useRemoteChanges } from '../../sync/SyncProvider'
 
 export interface Dashboard {
   streak: number
@@ -13,6 +14,7 @@ export interface Dashboard {
 
 export function useDashboard(): Dashboard | null {
   const [data, setData] = useState<Dashboard | null>(null)
+  const remote = useRemoteChanges()
   useEffect(() => {
     let alive = true
     const s = storage()
@@ -37,6 +39,6 @@ export function useDashboard(): Dashboard | null {
     return () => {
       alive = false
     }
-  }, [])
+  }, [remote])
   return data
 }

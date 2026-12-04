@@ -1,0 +1,34 @@
+# Local sync server: Postgres + the ASP.NET Core API.
+#   docker compose up -d        (API on http://localhost:5080, Postgres on 5432)
+# The web app's dev server forwards /api to http://localhost:5080.
+# Passwords here are for local development only.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: guitarapp
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 3s
+      retries: 20
+
+  api:
+    build: ./server
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ConnectionStrings__Default: Host=db;Port=5432;Database=guitarapp;Username=postgres;Password=postgres
+      # Optional: lets signed-in users search YouTube without a key in the web app.
+      YouTube__ApiKey: ${YOUTUBE_API_KEY:-}
+    ports:
+      - "5080:8080"
+
+volumes:
+  pgdata:

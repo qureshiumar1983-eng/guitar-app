@@ -16,7 +16,7 @@ Sample charts are in [samples/](samples/).
 | 2 | Lessons and levels with checked exercises | ✅ done |
 | 3 | Song import, YouTube play-along, sync, speed and loop | ✅ done |
 | 4 | Listening feedback, progress dashboard | ✅ done |
-| 5 | Accounts and sync (ASP.NET Core + Postgres) | |
+| 5 | Accounts and sync (ASP.NET Core + Postgres) | ✅ done |
 
 ## Stack
 
@@ -159,6 +159,13 @@ src/
   music/      notes, tuning, chord shapes
   features/   tuner, chords, home, settings (one folder per feature)
   storage/    storage interfaces + IndexedDB implementation
+  progress/   streak, weekly minutes, chord accuracy, practice timer
+  songs/      chart schema, timeline, sync fitting, YouTube, listening checker
+  sync/       API client, change tracking, sync engine and merge rules
+server/
+  GuitarApp.Api/        ASP.NET Core minimal API (Identity, EF Core, Npgsql)
+  GuitarApp.Api.Tests/  integration tests against a real Postgres
+docker-compose.yml      Postgres + API for local use
 docs/         plan and chart schema
 samples/      sample song charts
 ```
@@ -195,4 +202,92 @@ from the Play button the first time, tap the video itself once.
   minute), minutes in the last 7 days, lessons done, songs learned, and accuracy
   per chord (weakest first, from lessons and song listening; tap one to see its
   diagram). Practice time counts while a lesson is open or a song is playing.
+
+## Accounts and sync (optional)
+
+The app works fully offline without this. The sync server backs up your
+lessons, songs, syncs and progress and keeps several devices in step.
+
+**What it is:** an ASP.NET Core (.NET 10) minimal API in `server/`, with
+ASP.NET Core Identity for accounts (email + password, bearer tokens),
+EF Core + Npgsql for Postgres, and three groups of endpoints:
+
+| Endpoint | What it does |
+|---|---|
+| `POST /api/auth/register`, `/login`, `/refresh` | Identity API endpoints |
+| `POST /api/auth/delete-account` | Deletes the account and its server data |
+| `GET /api/sync?since=N` / `POST /api/sync` | Pull changes since a version / push changes |
+| `GET /api/youtube/search?q=` | YouTube search with the key kept on the server |
+| `GET /api/health` | Is the server up, is search configured |
+
+Each record (a song, a lesson's progress, a day's practice…) is stored as
+JSON in one `sync_records` table, keyed by user, collection and key. The
+server keeps whichever copy changed last; the app merges before pushing so
+progress never goes backwards (best scores and completions are kept, chord
+stats keep the larger count). If you practise on two devices on the same
+day, the larger of the two daily totals counts.
+
+### Run it on your Mac
+
+Easiest, with Docker Desktop installed:
+
+```bash
+docker compose up -d
+```
+
+That starts Postgres and the API on http://localhost:5080. Then run the web
+app as usual (`npm run dev` or `npm run dev:https`). The dev server forwards
+`/api` to the API, so it also works from your iPhone over the same HTTPS
+address. Open **Settings › Account & sync** and create an account.
+
+Or run the API yourself, for debugging in Rider/VS Code/Visual Studio
+(install the [.NET 10 SDK](https://dotnet.microsoft.com/download)):
+
+```bash
+docker compose up -d db
+```
+
+```bash
+cd server/GuitarApp.Api && dotnet run
+```
+
+The database schema is created automatically on start (EF Core migrations
+in `server/GuitarApp.Api/Data/Migrations`). To add a migration after
+changing the model:
+
+```bash
+cd server && dotnet tool restore && dotnet ef migrations add <Name> -p GuitarApp.Api -o Data/Migrations
+```
+
+### YouTube search through the server (optional)
+
+Instead of `VITE_YOUTUBE_API_KEY` in `.env`, you can keep the key on the
+server; signed-in users then search through it. With `dotnet run`:
+
+```bash
+cd server/GuitarApp.Api && dotnet user-secrets set YouTube:ApiKey "your-key"
+```
+
+With Docker, put `YOUTUBE_API_KEY=your-key` in a `.env` file next to
+`docker-compose.yml` (it is git-ignored). If both are set, the web app uses
+its own key.
+
+### Server tests
+
+The integration tests run the real API against a Postgres database named
+`guitarapp_test` (created automatically):
+
+```bash
+docker compose up -d db
+```
+
+```bash
+cd server && dotnet test
+```
+
+Set `TEST_DATABASE_URL` to use a different database.
+
+The passwords in `appsettings.json` and `docker-compose.yml` are for a
+local database only. If you ever host this, set
+`ConnectionStrings__Default` from a secret store and put the API behind HTTPS.
 

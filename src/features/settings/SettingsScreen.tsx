@@ -1,4 +1,7 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { ChevronIcon } from '../../design/icons'
+import { useSync } from '../../sync/SyncProvider'
 import { ScreenHeader } from '../../app/ScreenHeader'
 import { useTheme } from '../../app/theme'
 import { storage, type ThemePreference } from '../../storage'
@@ -12,6 +15,7 @@ const THEMES: { id: ThemePreference; label: string }[] = [
 export function SettingsScreen() {
   const { preference, setPreference } = useTheme()
   const [a4, setA4] = useState(440)
+  const { session } = useSync()
 
   useEffect(() => {
     storage().settings.get().then((s) => setA4(s.a4)).catch(() => {})
@@ -26,6 +30,23 @@ export function SettingsScreen() {
   return (
     <main className="screen">
       <ScreenHeader title="Settings" back />
+
+      <section className="stack">
+        <h2>Account</h2>
+        <Link to="/account" className="card card-link">
+          <span style={{ flex: 1, minWidth: 0 }}>
+            <span className="card-title" style={{ display: 'block' }}>
+              Account &amp; sync
+            </span>
+            <span className="muted" style={{ overflowWrap: 'anywhere' }}>
+              {session ? session.email : 'Back up and use on more devices'}
+            </span>
+          </span>
+          <span className="muted" style={{ width: 24 }}>
+            <ChevronIcon />
+          </span>
+        </Link>
+      </section>
 
       <section className="stack">
         <h2>Appearance</h2>

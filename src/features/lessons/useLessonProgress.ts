@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { LESSONS, lessonsFor } from '../../content/lessons'
 import { LEVELS, type Level } from '../../content/types'
 import { storage, type LessonProgress } from '../../storage'
+import { useRemoteChanges } from '../../sync/SyncProvider'
 
 export function useLessonProgress() {
   const [progress, setProgress] = useState<Map<string, LessonProgress>>(new Map())
@@ -15,9 +16,10 @@ export function useLessonProgress() {
     setLoaded(true)
   }, [])
 
+  const remote = useRemoteChanges()
   useEffect(() => {
     void reload()
-  }, [reload])
+  }, [reload, remote])
 
   const completedIn = (level: Level) => lessonsFor(level).filter((l) => progress.get(l.id)?.completed).length
 

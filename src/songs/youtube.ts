@@ -27,9 +27,19 @@ export interface VideoResult {
 
 export const youtubeApiKey = (): string | undefined => import.meta.env.VITE_YOUTUBE_API_KEY || undefined
 
+/**
+ * Search via the sync server, which holds the key (signed-in users only).
+ * Same results as `searchVideos`: embeddable videos only.
+ */
+export async function searchVideosViaServer(query: string): Promise<VideoResult[]> {
+  const { authFetch } = await import('../sync/api')
+  const res = await authFetch(`/api/youtube/search?q=${encodeURIComponent(query)}`)
+  return (await res.json()) as VideoResult[]
+}
+
 /** YouTube Data API v3 search, embeddable videos only. */
 export async function searchVideos(query: string, key = youtubeApiKey()): Promise<VideoResult[]> {
-  if (!key) throw new Error('No YouTube API key set (VITE_YOUTUBE_API_KEY in .env).')
+  if (!key) return searchVideosViaServer(query)
   const params = new URLSearchParams({
     part: 'snippet',
     type: 'video',

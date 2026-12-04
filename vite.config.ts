@@ -33,6 +33,7 @@ export default defineConfig(({ mode }) => {
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         navigateFallback: '/index.html',
+        navigateFallbackDenylist: [/^\/api\//],
       },
     }),
   ]
@@ -50,11 +51,14 @@ export default defineConfig(({ mode }) => {
     }
   }
 
+  // The sync API (ASP.NET Core). Same origin for the app, so it works over the phone's HTTPS too.
+  const apiProxy = { '/api': { target: process.env.API_URL ?? 'http://localhost:5080', changeOrigin: true } }
+
   return {
     plugins,
     // allowedHosts: lets the optional Cloudflare quick tunnel reach the dev server.
-    server: { https, port: 5173, allowedHosts: ['.trycloudflare.com'] },
-    preview: { port: 4173 },
+    server: { https, port: 5173, allowedHosts: ['.trycloudflare.com'], proxy: apiProxy },
+    preview: { port: 4173, proxy: apiProxy },
     test: {
       environment: 'jsdom',
       setupFiles: ['src/test/setup.ts'],

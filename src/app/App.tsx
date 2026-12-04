@@ -1,5 +1,7 @@
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { ThemeProvider } from './theme'
+import { SyncProvider } from '../sync/SyncProvider'
+import { AccountScreen } from '../features/account/AccountScreen'
 import { BottomNav } from './BottomNav'
 import { HomeScreen } from '../features/home/HomeScreen'
 import { TunerScreen } from '../features/tuner/TunerScreen'
@@ -20,28 +22,31 @@ import { EditScreen } from '../features/songs/EditScreen'
 export function App() {
   return (
     <ThemeProvider>
-      <BrowserRouter>
-        <div className="app">
-          <Routes>
-            <Route path="/" element={<HomeScreen />} />
-            <Route path="/tuner" element={<TunerScreen />} />
-            <Route path="/chords" element={<ChordListScreen />} />
-            <Route path="/chords/:id" element={<ChordDetailScreen />} />
-            <Route path="/settings" element={<SettingsScreen />} />
-            <Route path="/learn" element={<LearnScreen />} />
-            <Route path="/learn/:id" element={<LessonScreen />} />
-            <Route path="/songs" element={<SongsScreen />} />
-            <Route path="/songs/import" element={<ImportScreen />} />
-            <Route path="/songs/:id" element={<SongScreen />} />
-            <Route path="/songs/:id/video" element={<VideoPickerScreen />} />
-            <Route path="/songs/:id/sync" element={<SyncScreen />} />
-            <Route path="/songs/:id/play" element={<PlayAlongScreen />} />
-            <Route path="/songs/:id/edit" element={<EditScreen />} />
-            <Route path="*" element={<ComingSoon title="Not found" text="That page doesn't exist." />} />
-          </Routes>
-          <NavUnlessPlayer />
-        </div>
-      </BrowserRouter>
+      <SyncProvider>
+        <BrowserRouter>
+          <div className="app">
+            <Routes>
+              <Route path="/" element={<HomeScreen />} />
+              <Route path="/tuner" element={<TunerScreen />} />
+              <Route path="/chords" element={<ChordListScreen />} />
+              <Route path="/chords/:id" element={<ChordDetailScreen />} />
+              <Route path="/settings" element={<SettingsScreen />} />
+              <Route path="/account" element={<AccountScreen />} />
+              <Route path="/learn" element={<LearnScreen />} />
+              <Route path="/learn/:id" element={<LessonScreen />} />
+              <Route path="/songs" element={<SongsScreen />} />
+              <Route path="/songs/import" element={<ImportScreen />} />
+              <Route path="/songs/:id" element={<SongScreen />} />
+              <Route path="/songs/:id/video" element={<VideoPickerScreen />} />
+              <Route path="/songs/:id/sync" element={<SyncScreen />} />
+              <Route path="/songs/:id/play" element={<PlayAlongScreen />} />
+              <Route path="/songs/:id/edit" element={<EditScreen />} />
+              <Route path="*" element={<ComingSoon title="Not found" text="That page doesn't exist." />} />
+            </Routes>
+            <NavUnlessPlayer />
+          </div>
+        </BrowserRouter>
+      </SyncProvider>
     </ThemeProvider>
   )
 }

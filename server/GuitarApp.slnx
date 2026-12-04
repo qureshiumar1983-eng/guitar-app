@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="GuitarApp.Api.Tests/GuitarApp.Api.Tests.csproj" />
+  <Project Path="GuitarApp.Api/GuitarApp.Api.csproj" />
+</Solution>

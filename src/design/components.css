@@ -308,3 +308,34 @@
 .app:has(.player-screen) {
   padding-bottom: 0;
 }
+
+/* ---------- Form fields ---------- */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-weight: 600;
+}
+.field input {
+  min-height: var(--tap);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 400;
+  font-size: var(--text-md); /* 16px+ stops iOS zooming in */
+}
+.field input:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--primary) 45%, transparent);
+  border-color: var(--primary);
+}
+.field small {
+  font-weight: 400;
+}
+
+.btn-danger {
+  background: var(--danger);
+  color: #fff;
+}

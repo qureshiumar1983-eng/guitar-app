@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { ScreenHeader } from '../../app/ScreenHeader'
 import { parseVideoId, searchVideos, youtubeApiKey, type VideoResult } from '../../songs/youtube'
+import { useSync } from '../../sync/SyncProvider'
 import { useSong } from './useSong'
 import './songs.css'
 
@@ -14,7 +15,9 @@ export function VideoPickerScreen() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [link, setLink] = useState('')
-  const hasKey = !!youtubeApiKey()
+  const sync = useSync()
+  // Search with the key in .env, or through the sync server when signed in.
+  const hasKey = !!youtubeApiKey() || (!!sync.session && !!sync.server?.youtubeSearch)
 
   if (!song) return <main className="screen" />
   const q = query ?? song.chart.youtube?.searchQuery ?? `${song.chart.artist} ${song.chart.title}`
@@ -64,7 +67,8 @@ export function VideoPickerScreen() {
         </section>
       ) : (
         <p className="notice">
-          Search needs a YouTube API key in <code>.env</code> (see the README). Meanwhile you can paste a link below.
+          Search needs a YouTube API key: in <code>.env</code>, or on the sync server when you’re signed in (see the
+          README). Meanwhile you can paste a link below.
         </p>
       )}
 
