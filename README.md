@@ -13,7 +13,7 @@ Sample charts are in [samples/](samples/).
 | Phase | Scope | State |
 |---|---|---|
 | 1 | App shell, design system, tuner, chord library | ✅ done |
-| 2 | Lessons and levels with checked exercises | next |
+| 2 | Lessons and levels with checked exercises | ✅ done |
 | 3 | Song import, YouTube play-along, sync, speed and loop | |
 | 4 | Listening feedback, progress dashboard | |
 | 5 | Accounts and sync (ASP.NET Core + Postgres) | |

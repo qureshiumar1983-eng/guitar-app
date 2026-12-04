@@ -1,0 +1,431 @@
+/* ---------- Learn list ---------- */
+.level-bar {
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.level-bar span {
+  display: block;
+  height: 100%;
+  background: var(--success);
+  border-radius: inherit;
+  transition: width 0.4s var(--ease);
+}
+
+.lesson-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.lesson-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  min-height: 80px;
+}
+
+.lesson-card.next {
+  outline: 2.5px solid var(--primary);
+}
+
+.lesson-card.locked {
+  opacity: 0.5;
+}
+
+.lesson-num {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  background: var(--surface-2);
+}
+
+.lesson-num.done {
+  background: var(--success);
+  color: #fff;
+}
+
+.lesson-num svg {
+  width: 24px;
+  height: 24px;
+  stroke-width: 3;
+}
+
+.lesson-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.chev {
+  width: 24px;
+}
+
+/* ---------- Lesson ---------- */
+.screen.lesson {
+  gap: var(--space-4);
+}
+
+.step-dots {
+  display: flex;
+  gap: 6px;
+}
+
+.step-dots span {
+  flex: 1;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--surface-2);
+}
+
+.step-dots span.on {
+  background: var(--primary);
+}
+
+.step p {
+  font-size: var(--text-md);
+}
+
+.step-chords {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: var(--space-3);
+}
+
+.fretboard {
+  width: 100%;
+  height: auto;
+}
+
+.fb-nut {
+  fill: var(--text);
+}
+
+.fb-fret {
+  stroke: var(--fret);
+  stroke-width: 1.4;
+}
+
+.fb-string {
+  stroke: var(--string);
+}
+
+.fb-fretnum {
+  fill: var(--text-muted);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.fb-dot circle {
+  fill: var(--surface);
+  stroke: var(--text);
+  stroke-width: 1.6;
+}
+
+.fb-dot text {
+  font-size: 8.5px;
+  font-weight: 800;
+  fill: var(--text);
+}
+
+.fb-root circle {
+  fill: var(--text);
+}
+
+.fb-root text {
+  fill: var(--bg);
+}
+
+.fb-active circle {
+  fill: var(--primary);
+  stroke: var(--primary);
+}
+
+.fb-active text {
+  fill: var(--on-primary);
+}
+
+.fb-done circle {
+  fill: var(--success);
+  stroke: var(--success);
+}
+
+.fb-done text {
+  fill: #fff;
+}
+
+/* ---------- Exercise ---------- */
+.exercise {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.exercise-prompt {
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+
+.exercise-skip {
+  font-size: var(--text-sm);
+  justify-content: center;
+}
+
+.target-card {
+  position: relative;
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  padding: var(--space-5) var(--space-4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  text-align: center;
+}
+
+.target-name {
+  font-size: 4.5rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.target-diagram {
+  width: 46%;
+  max-width: 180px;
+}
+
+.pitch-hint {
+  font-size: var(--text-lg);
+  font-weight: 700;
+  min-height: 1.5em;
+}
+
+.pitch-hint.good {
+  color: var(--success);
+}
+
+.progress-dots {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.progress-dots span {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--surface-2);
+}
+
+.progress-dots span.on {
+  background: var(--success);
+}
+
+.progress-dots span.next {
+  background: var(--primary);
+}
+
+.listening-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--success);
+}
+
+.pulse {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--success);
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.3;
+    transform: scale(0.7);
+  }
+}
+
+.big-number {
+  font-size: 3.5rem;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.changes-stats {
+  display: flex;
+  justify-content: space-around;
+  width: 100%;
+}
+
+.changes-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+  width: 100%;
+}
+
+.changes-chord {
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  border: 2.5px solid transparent;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+.changes-chord.on {
+  border-color: var(--success);
+  background: var(--success-soft);
+}
+
+.changes-chord-name {
+  font-size: var(--text-xl);
+  font-weight: 800;
+}
+
+.strum-status {
+  min-height: 150px;
+  display: grid;
+  place-items: center;
+  width: 100%;
+}
+
+.strum-chord {
+  width: 40%;
+  max-width: 150px;
+}
+
+.strum-chord .target-name {
+  font-size: 2.5rem;
+}
+
+.count-in {
+  font-size: 5rem;
+  color: var(--primary);
+}
+
+.strum-pattern {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+}
+
+.strum-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-2) 0;
+  border-radius: var(--radius-sm);
+  transition: background-color 0.06s;
+}
+
+.strum-slot.now {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.strum-arrow {
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.strum-arrow.hit {
+  color: var(--success);
+}
+
+.strum-arrow.miss {
+  color: var(--danger);
+}
+
+.strum-count {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  opacity: 0.7;
+}
+
+.toggle-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--tap);
+}
+
+.toggle-row input {
+  width: 24px;
+  height: 24px;
+  accent-color: var(--primary);
+}
+
+.note-trail {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+  min-height: 36px;
+}
+
+.note-pill {
+  min-width: 44px;
+  padding: 6px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  font-weight: 700;
+  text-align: center;
+  font-size: var(--text-sm);
+}
+
+.note-pill.fits {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.note-pill.outside {
+  background: color-mix(in srgb, var(--danger) 18%, transparent);
+  color: var(--danger);
+}
+
+/* ---------- Result ---------- */
+.result {
+  align-items: center;
+  padding-top: var(--space-5);
+}
+
+.result-ring {
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 2.75rem;
+  font-weight: 800;
+  border: 10px solid var(--success);
+  color: var(--success);
+}
+
+.result-ring.retry {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.result .sticky-action {
+  width: 100%;
+}

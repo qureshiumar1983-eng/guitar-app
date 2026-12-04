@@ -7,6 +7,8 @@ import { ChordListScreen } from '../features/chords/ChordListScreen'
 import { ChordDetailScreen } from '../features/chords/ChordDetailScreen'
 import { SettingsScreen } from '../features/settings/SettingsScreen'
 import { ComingSoon } from '../features/placeholder/ComingSoon'
+import { LearnScreen } from '../features/lessons/LearnScreen'
+import { LessonScreen } from '../features/lessons/LessonScreen'
 
 export function App() {
   return (
@@ -19,10 +21,8 @@ export function App() {
             <Route path="/chords" element={<ChordListScreen />} />
             <Route path="/chords/:id" element={<ChordDetailScreen />} />
             <Route path="/settings" element={<SettingsScreen />} />
-            <Route
-              path="/learn"
-              element={<ComingSoon title="Learn" text="Lessons for beginner, intermediate and advanced players arrive in the next update." />}
-            />
+            <Route path="/learn" element={<LearnScreen />} />
+            <Route path="/learn/:id" element={<LessonScreen />} />
             <Route
               path="/songs"
               element={<ComingSoon title="Songs" text="Import chord charts and play along with YouTube. Coming soon." />}

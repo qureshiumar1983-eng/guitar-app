@@ -32,7 +32,7 @@ export function HomeScreen() {
 
       <section className="stack" aria-label="Explore">
         <NavCard to="/chords" icon={<ChordIcon />} title="Chord library" text={`See and hear ${CHORDS.length} chords`} />
-        <NavCard to="/learn" icon={<LearnIcon />} title="Lessons" text="Coming in the next update" />
+        <NavCard to="/learn" icon={<LearnIcon />} title="Lessons" text="20 lessons from first chords to improvising" />
         <NavCard to="/songs" icon={<SongsIcon />} title="Songs" text="Play along with YouTube, coming soon" />
       </section>
     </main>
